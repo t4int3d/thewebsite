@@ -1,0 +1,412 @@
+# ==============================================================================
+# .htaccess - Optimized configuration for WordPress + wpForo
+# The Open Website Forum Project
+#
+# INSTALLATION INSTRUCTIONS:
+# 1. Copy this file to your WordPress root directory
+# 2. Rename it to .htaccess
+# 3. Adjust settings as needed for your server
+# 4. Test thoroughly after applying
+#
+# IMPORTANT: Backup your existing .htaccess before replacing!
+# ==============================================================================
+
+# ==============================================================================
+# WORDPRESS DEFAULT SETTINGS
+# ==============================================================================
+
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress
+
+# ==============================================================================
+# SECURITY
+# ==============================================================================
+
+# Disable directory browsing
+Options -Indexes
+
+# Disable server signature
+ServerSignature Off
+
+# Protect wp-config.php
+<files wp-config.php>
+    order allow,deny
+    deny from all
+</files>
+
+# Protect .htaccess
+<files .htaccess>
+    order allow,deny
+    deny from all
+</files>
+
+# Protect readme.html, license.txt
+<FilesMatch "^(readme|license|changelog)\.(html|txt)$">
+    order allow,deny
+    deny from all
+</FilesMatch>
+
+# Protect wp-includes directory
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+RewriteRule ^wp-admin/includes/ - [F,L]
+RewriteRule !^wp-includes/ - [S=3]
+RewriteRule ^wp-includes/[^/]+\.php$ - [F,L]
+RewriteRule ^wp-includes/js/tinymce/langs/.+\.php - [F,L]
+RewriteRule ^wp-includes/theme-compat/ - [F,L]
+</IfModule>
+
+# Disable XML-RPC
+<Files xmlrpc.php>
+    order deny,allow
+    deny from all
+</Files>
+
+# Protect against SQL injection
+<IfModule mod_rewrite.c>
+RewriteCond %{QUERY_STRING} [a-zA-Z0-9_]=http:// [OR]
+RewriteCond %{QUERY_STRING} [a-zA-Z0-9_]=(\.\.//?)+ [OR]
+RewriteCond %{QUERY_STRING} [a-zA-Z0-9_]=/([a-z0-9_.]//?)+ [NC,OR]
+RewriteCond %{QUERY_STRING} \=PHP[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12} [NC,OR]
+RewriteCond %{QUERY_STRING} (\.\./|\.\.) [OR]
+RewriteCond %{QUERY_STRING} ftp\: [NC,OR]
+RewriteCond %{QUERY_STRING} http\: [NC,OR]
+RewriteCond %{QUERY_STRING} https\: [NC,OR]
+RewriteCond %{QUERY_STRING} \=\|w\| [NC,OR]
+RewriteCond %{QUERY_STRING} ^(.*)/self/(.*)$ [NC,OR]
+RewriteCond %{QUERY_STRING} ^(.*)cPath=http://(.*)$ [NC,OR]
+RewriteCond %{QUERY_STRING} (\<|%3C).*script.*(\>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (<|%3C)([^s]*s)+cript.*(>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (\<|%3C).*iframe.*(\>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} (<|%3C)([^i]*i)+frame.*(>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} base64_encode.*\(.*\) [NC,OR]
+RewriteCond %{QUERY_STRING} base64_(en|de)code[^(]*\([^)]*\) [NC,OR]
+RewriteCond %{QUERY_STRING} GLOBALS(=|\[|\%[0-9A-Z]{0,2}) [OR]
+RewriteCond %{QUERY_STRING} _REQUEST(=|\[|\%[0-9A-Z]{0,2}) [OR]
+RewriteCond %{QUERY_STRING} ^.*(\[|\]|\(|\)|<|>).* [NC,OR]
+RewriteCond %{QUERY_STRING} (NULL|OUTFILE|LOAD_FILE) [OR]
+RewriteCond %{QUERY_STRING} (\.{1,}/)+(motd|etc|bin) [NC,OR]
+RewriteCond %{QUERY_STRING} (localhost|loopback|127\.0\.0\.1) [NC,OR]
+RewriteCond %{QUERY_STRING} (<|>|'|%0A|%0D|%27|%3C|%3E|%00) [NC,OR]
+RewriteCond %{QUERY_STRING} concat[^\(]*\( [NC,OR]
+RewriteCond %{QUERY_STRING} union([^s]*s)+elect [NC,OR]
+RewriteCond %{QUERY_STRING} union([^a]*a)+ll([^s]*s)+elect [NC,OR]
+RewriteCond %{QUERY_STRING} (;|<|>|'|"|\)|%0A|%0D|%22|%27|%3C|%3E|%00).*(/\*|union|select|insert|drop|delete|update|cast|create|char|convert|alter|declare|order|script|set|md5|benchmark|encode) [NC,OR]
+RewriteCond %{QUERY_STRING} (sp_executesql) [NC]
+RewriteRule ^(.*)$ - [F,L]
+</IfModule>
+
+# Block bad bots
+<IfModule mod_rewrite.c>
+RewriteCond %{HTTP_USER_AGENT} ^.*(bot|crawl|spider|scrape).*$ [NC]
+RewriteCond %{HTTP_USER_AGENT} !^.*(Google|Bing|Yahoo|DuckDuckGo|Yandex).*$ [NC]
+RewriteRule .* - [F,L]
+</IfModule>
+
+# Protect uploads directory from PHP execution
+<FilesMatch "\.(php|phtml|php3|php4|php5|pl|py|jsp|asp|sh|cgi)$">
+    SetHandler none
+    SetHandler default-handler
+    Options -ExecCGI
+    RemoveHandler .php .phtml .php3 .php4 .php5 .pl .py .jsp .asp .sh .cgi
+</FilesMatch>
+
+# ==============================================================================
+# SECURITY HEADERS
+# ==============================================================================
+
+<IfModule mod_headers.c>
+    # X-Frame-Options: prevent clickjacking
+    Header set X-Frame-Options "SAMEORIGIN"
+
+    # X-Content-Type-Options: prevent MIME-sniffing
+    Header set X-Content-Type-Options "nosniff"
+
+    # X-XSS-Protection: enable XSS filter
+    Header set X-XSS-Protection "1; mode=block"
+
+    # Referrer-Policy: control referrer information
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Permissions-Policy (formerly Feature-Policy)
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+    # Remove X-Powered-By header (don't advertise server details)
+    Header unset X-Powered-By
+    Header always unset X-Powered-By
+
+    # Content-Security-Policy (adjust for your needs)
+    # Uncomment and customize as needed
+    # Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; frame-src 'self' https://www.google.com;"
+
+    # Strict-Transport-Security: force HTTPS (enable after SSL is working!)
+    # Uncomment after SSL is configured
+    # Header set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+</IfModule>
+
+# ==============================================================================
+# FORCE HTTPS (Enable after SSL is configured)
+# ==============================================================================
+
+# Uncomment to force HTTPS
+# <IfModule mod_rewrite.c>
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>
+
+# ==============================================================================
+# PERFORMANCE - COMPRESSION
+# ==============================================================================
+
+# GZIP Compression
+<IfModule mod_deflate.c>
+    # Compress HTML, CSS, JavaScript, Text, XML and fonts
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/vnd.ms-fontobject
+    AddOutputFilterByType DEFLATE application/x-font
+    AddOutputFilterByType DEFLATE application/x-font-opentype
+    AddOutputFilterByType DEFLATE application/x-font-otf
+    AddOutputFilterByType DEFLATE application/x-font-truetype
+    AddOutputFilterByType DEFLATE application/x-font-ttf
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE font/opentype
+    AddOutputFilterByType DEFLATE font/otf
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE image/x-icon
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/xml
+
+    # Remove browser bugs (only needed for really old browsers)
+    BrowserMatch ^Mozilla/4 gzip-only-text/html
+    BrowserMatch ^Mozilla/4\.0[678] no-gzip
+    BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
+    Header append Vary User-Agent
+</IfModule>
+
+# ==============================================================================
+# PERFORMANCE - BROWSER CACHING
+# ==============================================================================
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+
+    # Default expiration: 1 week
+    ExpiresDefault "access plus 1 week"
+
+    # HTML
+    ExpiresByType text/html "access plus 0 seconds"
+
+    # Data
+    ExpiresByType text/xml "access plus 0 seconds"
+    ExpiresByType application/xml "access plus 0 seconds"
+    ExpiresByType application/json "access plus 0 seconds"
+
+    # Feed
+    ExpiresByType application/rss+xml "access plus 1 hour"
+    ExpiresByType application/atom+xml "access plus 1 hour"
+
+    # Favicon
+    ExpiresByType image/x-icon "access plus 1 year"
+
+    # Media: images, video, audio
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType video/ogg "access plus 1 month"
+    ExpiresByType audio/ogg "access plus 1 month"
+    ExpiresByType video/mp4 "access plus 1 month"
+    ExpiresByType video/webm "access plus 1 month"
+
+    # CSS and JavaScript
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+
+    # Webfonts
+    ExpiresByType application/x-font-ttf "access plus 1 year"
+    ExpiresByType font/opentype "access plus 1 year"
+    ExpiresByType application/x-font-woff "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType application/vnd.ms-fontobject "access plus 1 year"
+</IfModule>
+
+# Cache-Control Headers
+<IfModule mod_headers.c>
+    # 1 YEAR - Images, fonts, etc.
+    <FilesMatch "\.(ico|jpg|jpeg|png|gif|webp|svg|woff|woff2|ttf|eot)$">
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+
+    # 1 WEEK - CSS and JS
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "max-age=604800, public"
+    </FilesMatch>
+
+    # Don't cache HTML
+    <FilesMatch "\.(html|htm|php)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires 0
+    </FilesMatch>
+</IfModule>
+
+# ==============================================================================
+# PERFORMANCE - ETags
+# ==============================================================================
+
+# Remove ETags (caching is handled with Expires and Cache-Control)
+<IfModule mod_headers.c>
+    Header unset ETag
+</IfModule>
+FileETag None
+
+# ==============================================================================
+# FILE UPLOAD LIMITS
+# ==============================================================================
+
+# Increase upload file size (for forum attachments)
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
+php_value max_execution_time 300
+php_value max_input_time 300
+
+# ==============================================================================
+# MIME TYPES
+# ==============================================================================
+
+<IfModule mod_mime.c>
+    # JavaScript
+    AddType application/javascript js jsonp
+    AddType application/json json
+
+    # Audio
+    AddType audio/ogg oga ogg
+    AddType audio/mp4 m4a f4a f4b
+
+    # Video
+    AddType video/ogg ogv
+    AddType video/mp4 mp4 m4v f4v f4p
+    AddType video/webm webm
+    AddType video/x-flv flv
+
+    # SVG
+    AddType image/svg+xml svg svgz
+    AddEncoding gzip svgz
+
+    # Webfonts
+    AddType application/vnd.ms-fontobject eot
+    AddType application/x-font-ttf ttf ttc
+    AddType font/opentype otf
+    AddType application/x-font-woff woff
+    AddType application/font-woff2 woff2
+
+    # Assorted types
+    AddType image/x-icon ico
+    AddType image/webp webp
+    AddType text/cache-manifest appcache manifest
+    AddType text/x-component htc
+    AddType application/xml rss atom xml rdf
+    AddType application/x-chrome-extension crx
+    AddType application/x-opera-extension oex
+    AddType application/x-xpinstall xpi
+    AddType application/octet-stream safariextz
+    AddType application/x-web-app-manifest+json webapp
+    AddType text/x-vcard vcf
+    AddType application/x-shockwave-flash swf
+</IfModule>
+
+# ==============================================================================
+# CHARACTER ENCODINGS
+# ==============================================================================
+
+# UTF-8 encoding
+AddDefaultCharset UTF-8
+<IfModule mod_mime.c>
+    AddCharset UTF-8 .atom .css .js .json .rss .vtt .xml
+</IfModule>
+
+# ==============================================================================
+# BLOCK ACCESS TO SENSITIVE FILES
+# ==============================================================================
+
+# Block access to backup and source files
+<FilesMatch "(\.(bak|config|dist|fla|inc|ini|log|psd|sh|sql|swp)|~)$">
+    Order allow,deny
+    Deny from all
+    Satisfy All
+</FilesMatch>
+
+# Block access to hidden files (e.g., .git, .svn, .env)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} "!(^|/)\.well-known/([^./]+./?)+$" [NC]
+    RewriteCond %{SCRIPT_FILENAME} -d [OR]
+    RewriteCond %{SCRIPT_FILENAME} -f
+    RewriteRule "(^|/)\." - [F]
+</IfModule>
+
+# ==============================================================================
+# CUSTOM ERROR PAGES
+# ==============================================================================
+
+# Uncomment to use custom error pages
+# ErrorDocument 400 /400.html
+# ErrorDocument 401 /401.html
+# ErrorDocument 403 /403.html
+# ErrorDocument 404 /404.html
+# ErrorDocument 500 /500.html
+
+# ==============================================================================
+# WPFORO SPECIFIC SETTINGS
+# ==============================================================================
+
+# Allow wpForo to handle its own rewrites
+# wpForo works with WordPress rewrite rules above
+
+# If you have issues with wpForo permalinks, ensure mod_rewrite is enabled
+# and WordPress rewrite rules are at the top of this file
+
+# ==============================================================================
+# MAINTENANCE MODE
+# ==============================================================================
+
+# Uncomment to enable maintenance mode (redirect all to maintenance.html)
+# RewriteEngine On
+# RewriteCond %{REQUEST_URI} !^/maintenance\.html$
+# RewriteCond %{REMOTE_ADDR} !^123\.456\.789\.000
+# RewriteRule ^(.*)$ /maintenance.html [R=307,L]
+
+# ==============================================================================
+# NOTES
+# ==============================================================================
+
+# Always test changes on staging before applying to production
+# Monitor server logs after changes
+# Some shared hosting providers may not allow certain directives
+# Contact your hosting provider if you experience errors
+# Keep a backup of working .htaccess before making changes
+
+# End of .htaccess

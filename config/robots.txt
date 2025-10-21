@@ -1,0 +1,261 @@
+# robots.txt for The Open Website (WordPress + wpForo Forum)
+# Last updated: 2025-10-21
+#
+# This file tells search engines which pages to crawl and which to ignore.
+#
+# INSTALLATION INSTRUCTIONS:
+# 1. Copy this file to your WordPress root directory
+# 2. Adjust the Sitemap URL to match your domain
+# 3. Customize rules based on your needs
+#
+# Test your robots.txt at:
+# - https://www.google.com/webmasters/tools/robots-testing-tool
+# - https://support.google.com/webmasters/answer/6062596
+
+# ==============================================================================
+# SITEMAPS
+# ==============================================================================
+
+# WordPress sitemap (if using Yoast SEO, Rank Math, or similar)
+Sitemap: https://your-domain.com/sitemap_index.xml
+
+# wpForo sitemap (if enabled)
+Sitemap: https://your-domain.com/community-sitemap.xml
+
+# Alternative: WordPress core sitemap (WP 5.5+)
+# Sitemap: https://your-domain.com/wp-sitemap.xml
+
+# ==============================================================================
+# RULES FOR ALL ROBOTS
+# ==============================================================================
+
+User-agent: *
+
+# Allow homepage
+Allow: /
+
+# Allow public content
+Allow: /wp-content/uploads/
+
+# ==============================================================================
+# DISALLOW - WordPress Core Directories
+# ==============================================================================
+
+# Block wp-admin (except admin-ajax.php for AJAX requests)
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+# Block wp-includes
+Disallow: /wp-includes/
+
+# Block wp-content plugins and themes (except uploaded files)
+Disallow: /wp-content/plugins/
+Disallow: /wp-content/themes/
+Disallow: /wp-content/cache/
+
+# ==============================================================================
+# DISALLOW - WordPress Files
+# ==============================================================================
+
+# WordPress core files
+Disallow: /xmlrpc.php
+Disallow: /wp-config.php
+Disallow: /wp-*.php
+Disallow: /readme.html
+Disallow: /license.txt
+
+# ==============================================================================
+# DISALLOW - Sensitive URLs
+# ==============================================================================
+
+# Login and registration pages
+Disallow: /wp-login.php
+Disallow: /wp-register.php
+
+# Feed URLs (optional - allow if you want feeds indexed)
+Disallow: /feed/
+Disallow: /*/feed/
+Disallow: /comments/feed/
+Disallow: /*/comments/feed/
+
+# Trackback
+Disallow: /trackback/
+Disallow: /*/trackback/
+
+# Embed pages
+Disallow: /*/embed/
+
+# ==============================================================================
+# DISALLOW - Search and Filter Parameters
+# ==============================================================================
+
+# WordPress search results
+Disallow: /?s=
+Disallow: /search/
+
+# Pagination (to avoid duplicate content)
+# Uncomment if you want to block paginated pages
+# Disallow: /page/
+# Disallow: /*/page/
+
+# Query parameters
+Disallow: /*?*
+Disallow: /*?
+
+# Common parameters
+Disallow: /*?replytocom=
+Disallow: /*?attachment_id=
+Disallow: /*?p=
+
+# ==============================================================================
+# DISALLOW - wpForo Specific
+# ==============================================================================
+
+# wpForo private sections (if any)
+# Disallow: /community/private/
+
+# wpForo user profiles (optional - allow if you want them indexed)
+# Disallow: /community/profile/
+
+# wpForo search
+Disallow: /community/?foro=search
+Disallow: /community/?wpforo=search
+
+# wpForo subscriptions and settings
+Disallow: /community/subscriptions/
+Disallow: /community/settings/
+Disallow: /community/account/
+
+# ==============================================================================
+# DISALLOW - Other WordPress Features
+# ==============================================================================
+
+# Author archives (optional - allow if you want them indexed)
+# Disallow: /author/
+
+# Date archives (optional - allow if you want them indexed)
+# Disallow: /202*/
+
+# Tag pages (optional)
+# Disallow: /tag/
+
+# Category pages (optional)
+# Disallow: /category/
+
+# Attachment pages
+Disallow: /attachment/
+
+# Cgi-bin
+Disallow: /cgi-bin/
+
+# ==============================================================================
+# DISALLOW - Technical Files
+# ==============================================================================
+
+# Temporary files
+Disallow: /wp-content/backup*/
+Disallow: /wp-content/backups/
+Disallow: /wp-content/temp/
+Disallow: /wp-content/cache/
+
+# Log files
+Disallow: /*.log
+
+# SQL files
+Disallow: /*.sql
+
+# Backup files
+Disallow: /*.bak
+
+# ==============================================================================
+# SPECIFIC BOT RULES
+# ==============================================================================
+
+# Google
+User-agent: Googlebot
+# Same as default rules
+
+# Googlebot Images
+User-agent: Googlebot-Image
+Allow: /wp-content/uploads/
+
+# Bing
+User-agent: Bingbot
+# Same as default rules
+
+# Yandex
+User-agent: Yandex
+# Same as default rules
+
+# ==============================================================================
+# BAD BOTS (Optional - uncomment to block)
+# ==============================================================================
+
+# Aggressive scrapers
+# User-agent: AhrefsBot
+# Disallow: /
+
+# User-agent: SemrushBot
+# Disallow: /
+
+# User-agent: MJ12bot
+# Disallow: /
+
+# User-agent: DotBot
+# Disallow: /
+
+# Generic bad bots
+# User-agent: EmailCollector
+# Disallow: /
+
+# User-agent: EmailSiphon
+# Disallow: /
+
+# User-agent: WebBandit
+# Disallow: /
+
+# User-agent: EmailWolf
+# Disallow: /
+
+# ==============================================================================
+# CRAWL DELAY (Optional)
+# ==============================================================================
+
+# Crawl delay for aggressive bots
+# Uncomment if your server is overwhelmed by crawlers
+
+# User-agent: *
+# Crawl-delay: 10
+
+# ==============================================================================
+# NOTES
+# ==============================================================================
+
+# BEST PRACTICES:
+# 1. Keep robots.txt simple - don't rely on it for security
+# 2. Use meta robots tags for page-level control
+# 3. Use X-Robots-Tag headers for non-HTML files
+# 4. Test changes before deploying to production
+# 5. Monitor crawl errors in Google Search Console
+# 6. Update sitemaps regularly
+
+# COMMON MISTAKES TO AVOID:
+# 1. Don't block CSS and JavaScript (Google needs them)
+# 2. Don't block /wp-content/uploads/ (your images!)
+# 3. Don't use robots.txt as security measure
+# 4. Don't block pages you want indexed
+
+# WPFORO CONSIDERATIONS:
+# - Allow forum pages to be indexed for SEO
+# - Block user-specific pages (profiles, settings)
+# - Block search results and filters
+# - Allow public discussions and topics
+# - Use noindex meta tags for private content
+
+# TESTING:
+# Always test your robots.txt:
+# - Google Search Console: https://search.google.com/search-console
+# - Robots.txt Tester: https://www.google.com/webmasters/tools/robots-testing-tool
+# - Live test: https://your-domain.com/robots.txt
+
+# End of robots.txt
